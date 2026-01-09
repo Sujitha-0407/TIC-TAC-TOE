@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tic Tac Toe Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(to right, #ffecd2, #fcb69f);
+      text-align: center;
+    }
+    .screen { display: none; padding: 40px; }
+    .active { display: block; }
+    input { margin: 10px; padding: 8px; }
+    button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+    table { margin: 20px auto; border-collapse: collapse; }
+    td {
+      width: 100px; height: 100px;
+      border: 2px solid #333;
+      font-size: 40px;
+      text-align: center;
+      cursor: pointer;
+    }
+    #status { font-size: 20px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- Screen 1: Setup -->
+  <div id="setup" class="screen active">
+    <h1>🎲 Tic Tac Toe Setup</h1>
+    <p>Enter Player Names and Colors:</p>
+    <input type="text" id="player1" placeholder="Player 1 Name">
+    <input type="color" id="color1" value="#ff0000"><br>
+    <input type="text" id="player2" placeholder="Player 2 Name">
+    <input type="color" id="color2" value="#0000ff"><br>
+    <button onclick="rollDice()">Roll Dice</button>
+    <div id="result"></div>
+    <button id="startBtn" style="display:none;" onclick="goToGame()">Start Game</button>
+  </div>
+
+  <!-- Screen 2: Game -->
+  <div id="game" class="screen">
+    <h1>⭕ Tic Tac Toe ❌</h1>
+    <div id="status"></div>
+    <table>
+      <tr><td onclick="makeMove(this,0)"></td><td onclick="makeMove(this,1)"></td><td onclick="makeMove(this,2)"></td></tr>
+      <tr><td onclick="makeMove(this,3)"></td><td onclick="makeMove(this,4)"></td><td onclick="makeMove(this,5)"></td></tr>
+      <tr><td onclick="makeMove(this,6)"></td><td onclick="makeMove(this,7)"></td><td onclick="makeMove(this,8)"></td></tr>
+    </table>
+    <button onclick="endGame()">End Game</button>
+  </div>
+
+  <!-- Screen 3: Result -->
+  <div id="resultScreen" class="screen">
+    <h1>🏆 Game Result</h1>
+    <div id="finalResult"></div>
+    <button onclick="restart()">Play Again</button>
+  </div>
+
+<script>
+  // Variables
+  let p1, c1, p2, c2, starter, current;
+  let moves = Array(9).fill(null);
+
+  // Dice roll
+  function rollDice() {
+    p1 = document.getElementById("player1").value;
+    p2 = document.getElementById("player2").value;
+    c1 = document.getElementById("color1").value;
+    c2 = document.getElementById("color2").value;
+    if (!p1 || !p2) {
+      alert("Please enter both names!");
+      return;
+    }
+    starter = Math.random() < 0.5 ? p1 : p2;
+    current = starter;
+    document.getElementById("result").innerText = starter + " starts first!";
+    document.getElementById("startBtn").style.display = "inline-block";
+  }
+
+  // Switch to game screen
+  function goToGame() {
+    showScreen("game");
+    document.getElementById("status").innerText = current + "'s turn";
+  }
+
+  // Make move
+  function makeMove(cell, index) {
+    if (moves[index]) return;
+    let symbol = current === p1 ? "X" : "O";
+    cell.innerText = symbol;
+    cell.style.color = current === p1 ? c1 : c2;
+    moves[index] = current;
+    if (checkWin()) {
+      showResult(current, current === p1 ? p2 : p1);
+    } else if (moves.every(m => m)) {
+      showResult("Draw");
+    } else {
+      current = current === p1 ? p2 : p1;
+      document.getElementById("status").innerText = current + "'s turn";
+    }
+  }
+
+  // Check win
+  function checkWin() {
+    const combos = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    return combos.some(c => moves[c[0]] && moves[c[0]]===moves[c[1]] && moves[c[1]]===moves[c[2]]);
+  }
+
+  // End game manually
+  function endGame() {
+    showResult("Game Over");
+  }
+
+  // Show result screen
+  function showResult(winner, loser="") {
+    showScreen("resultScreen");
+    let msg = "";
+    if (winner === "Draw") {
+      msg = "It's a Draw!";
+    } else if (winner === "Game Over") {
+      msg = "Game Over!";
+    } else {
+      msg = winner + " is the Winner! 🎉<br>" + loser + ", Better luck next time!";
+    }
+    document.getElementById("finalResult").innerHTML = msg;
+  }
+
+  // Restart game
+  function restart() {
+    moves = Array(9).fill(null);
+    document.querySelectorAll("td").forEach(td => td.innerText = "");
+    document.getElementById("result").innerText = "";
+    document.getElementById("startBtn").style.display = "none";
+    showScreen("setup");
+  }
+
+  // Helper: show screen
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+</script>
+
+</body>
+</html>
